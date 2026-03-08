@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>แบบจำลองพลังงานคลื่น</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        canvas { background: white; border: 2px solid #333; display: block; margin: 20px auto; }
+        .control-panel { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input { display: block; width: 250px; margin: 10px auto; }
+        .value { color: #007bff; font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <h1>แบบจำลองพลังงานคลื่น</h1>
+    <canvas id="waveCanvas" width="600" height="200"></canvas>
+
+    <div class="control-panel">
+        <label>ความถี่ (f): 0.01 - 1.00 Hz</label>
+        <input type="range" id="freq" min="0.01" max="1.00" step="0.01" value="0.10">
+        
+        <label>ความเร็ว (v): 1.0 - 50.0 m/s</label>
+        <input type="range" id="vel" min="1.0" max="50.0" step="0.1" value="10.0">
+
+        <div class="value" id="displayF">ความถี่ (f): 0.10 Hz</div>
+        <div class="value" id="displayV">ความเร็ว (v): 10.0 m/s</div>
+        <div class="value" id="displayL">ความยาวคลื่น (λ): 100.00 เมตร</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        const fInput = document.getElementById('freq');
+        const vInput = document.getElementById('vel');
+        let offset = 0;
+
+        function draw() {
+            const f = parseFloat(fInput.value);
+            const v = parseFloat(vInput.value);
+            const lambda = v / f;
+
+            document.getElementById('displayF').innerText = `ความถี่ (f): ${f.toFixed(2)} Hz`;
+            document.getElementById('displayV').innerText = `ความเร็ว (v): ${v.toFixed(1)} m/s`;
+            document.getElementById('displayL').innerText = `ความยาวคลื่น (λ): ${lambda.toFixed(2)} เมตร`;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.strokeStyle = "#007bff";
+            ctx.lineWidth = 3;
+
+            for (let x = 0; x < canvas.width; x++) {
+                // คำนวณคลื่น sin: y = A * sin(kx - wt)
+                // ปรับสเกล lambda ให้เข้ากับจอโดยใช้ 50 pixels ต่อหน่วยเมตร
+                let y = 50 * Math.sin((x / (lambda * 5)) + offset);
+                ctx.lineTo(x, 100 + y);
+            }
+            ctx.stroke();
+            
+            offset -= 0.05; // ความเร็วการเคลื่อนที่ของคลื่น
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
